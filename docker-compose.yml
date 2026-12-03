@@ -6,6 +6,11 @@ x-docker-logging: &default-logging
     max-size: 10m
     max-file: "5"
 
+# Host Postgres settings. Credentials (POSTGRES_USER/PASSWORD/DB) come from .env.
+x-db-env: &db-env
+  POSTGRES_HOST: host.docker.internal
+  POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+
 services:
   migrate:
     build:
@@ -19,6 +24,7 @@ services:
     env_file:
       - .env
     environment:
+      <<: *db-env
       TRUST_PROXY_HEADERS: "false"
       SERVICE_NAME: hirkanet-migrate
     extra_hosts:
@@ -34,21 +40,25 @@ services:
       - /bin/sh
       - -ec
       - |
+        DATABASE_URL="$$(python -c 'import os,urllib.parse as u; q=lambda k:u.quote(os.environ[k],safe=""); print("postgresql://%s:%s@%s:%s/%s"%(q("POSTGRES_USER"),q("POSTGRES_PASSWORD"),os.environ["POSTGRES_HOST"],os.environ["POSTGRES_PORT"],q("POSTGRES_DB")))')"
+        export DATABASE_URL
+        export SQLALCHEMY_DATABASE_URI="$$DATABASE_URL"
         python -c "
         import time, os, psycopg2
         for _ in range(60):
             try:
                 psycopg2.connect(
-                    host='host.docker.internal',
-                    port=int(os.environ.get('POSTGRES_PORT', '5432')),
+                    host=os.environ['POSTGRES_HOST'],
+                    port=int(os.environ['POSTGRES_PORT']),
                     user=os.environ['POSTGRES_USER'],
                     password=os.environ['POSTGRES_PASSWORD'],
                     dbname=os.environ['POSTGRES_DB'],
-                )
+                    connect_timeout=3,
+                ).close()
                 print('PostgreSQL is ready.')
                 break
-            except psycopg2.OperationalError:
-                print('Waiting for PostgreSQL...')
+            except psycopg2.OperationalError as e:
+                print('Waiting for PostgreSQL...', str(e).strip())
                 time.sleep(1)
         else:
             raise SystemExit('PostgreSQL did not become ready in time')
@@ -74,6 +84,8 @@ services:
         condition: service_completed_successfully
     env_file:
       - .env
+    environment:
+      <<: *db-env
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
@@ -91,10 +103,13 @@ services:
       - ./uploads:/app/uploads
       - ./static/uploads:/app/static/uploads
     command:
-      - gunicorn
-      - --config
-      - gunicorn.conf.py
-      - api.app:app
+      - /bin/sh
+      - -ec
+      - |
+        DATABASE_URL="$$(python -c 'import os,urllib.parse as u; q=lambda k:u.quote(os.environ[k],safe=""); print("postgresql://%s:%s@%s:%s/%s"%(q("POSTGRES_USER"),q("POSTGRES_PASSWORD"),os.environ["POSTGRES_HOST"],os.environ["POSTGRES_PORT"],q("POSTGRES_DB")))')"
+        export DATABASE_URL
+        export SQLALCHEMY_DATABASE_URI="$$DATABASE_URL"
+        exec gunicorn --config gunicorn.conf.py api.app:app
     stop_grace_period: 30s
     healthcheck:
       test:
@@ -116,3 +131,6 @@ volumes:
 networks:
   frontend:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
