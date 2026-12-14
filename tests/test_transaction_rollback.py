@@ -85,6 +85,6 @@ def test_application_writes_do_not_call_commit_directly():
 
 def test_database_error_template_and_handler_exist():
     app_source = (ROOT / "api" / "app.py").read_text(encoding="utf-8")
-    template = ROOT / "templates" / "main" / "database_error.html"
+    template = ROOT / "templates" / "errors" / "database_error.html"
     assert "@app.errorhandler(DatabaseTransactionError)" in app_source
     assert template.exists()

@@ -12,9 +12,11 @@ def load_compose():
 
 def test_filebeat_requires_full_hostname_verification():
     text = (ROOT / "elk/filebeat/filebeat.yml").read_text(encoding="utf-8")
-    assert "ssl.verification_mode: full" in text
+    config = yaml.safe_load(text)
+    output = config["output.logstash"]
+    assert output["ssl.verification_mode"] == "full"
     assert "ssl.verification_mode: certificate" not in text
-    assert 'hosts: ["logstash:5044"]' in text
+    assert output["hosts"] == ["logstash:5044"]
 
 
 def test_logstash_elasticsearch_outputs_require_full_verification():

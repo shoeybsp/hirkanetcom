@@ -8,7 +8,7 @@ x-docker-logging: &default-logging
 
 services:
   elastic-certs-migrate:
-    image: elasticsearch:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.3.8}
     user: "0:0"
     restart: "no"
     cpus: "0.25"
@@ -32,7 +32,7 @@ services:
     logging: *default-logging
 
   elastic-certs-setup:
-    image: elasticsearch:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.3.8}
     user: "0:0"
     restart: "no"
     cpus: "0.5"
@@ -81,7 +81,7 @@ services:
     logging: *default-logging
 
   elasticsearch:
-    image: elasticsearch:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.3.8}
     restart: unless-stopped
     cpus: "1.5"
     mem_limit: 1536m
@@ -145,7 +145,7 @@ services:
     logging: *default-logging
 
   elastic-init:
-    image: elasticsearch:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION:-9.3.8}
     user: "0:0"
     restart: "no"
     cpus: "0.5"
@@ -236,7 +236,7 @@ services:
     logging: *default-logging
 
   logstash:
-    image: logstash:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/logstash/logstash:${STACK_VERSION:-9.3.8}
     restart: unless-stopped
     cpus: "1.0"
     mem_limit: 768m
@@ -290,7 +290,7 @@ services:
     logging: *default-logging
 
   kibana:
-    image: kibana:${STACK_VERSION:-9.3.8}
+    image: docker.elastic.co/kibana/kibana:${STACK_VERSION:-9.3.8}
     restart: unless-stopped
     cpus: "1.0"
     mem_limit: 1g
@@ -392,7 +392,7 @@ services:
     logging: *default-logging
 
   filebeat:
-    image: elastic/filebeat:8.19.19
+    image: docker.elastic.co/beats/filebeat:${STACK_VERSION:-9.3.8}
     restart: unless-stopped
     cpus: "0.5"
     mem_limit: 256m

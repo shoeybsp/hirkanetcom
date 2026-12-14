@@ -27,7 +27,9 @@ def test_compose_runs_migrations_before_gunicorn():
     command = " ".join(migrate["command"])
     assert "flask --app api.app db upgrade" in command
     assert "flask --app api.app seed-defaults" in command
-    assert migrate["depends_on"]["db"]["condition"] == "service_healthy"
+    # PostgreSQL is external to this Compose project, so the migrate
+    # service waits for it directly instead of depending on a db service.
+    assert "psycopg2.connect" in command
     assert services["app"]["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
 
 
@@ -41,7 +43,7 @@ def test_baseline_migration_is_non_destructive_for_existing_tables():
 
 
 def test_migration_documentation_covers_backup_and_revision_workflow():
-    guide = (ROOT / "DATABASE-MIGRATIONS.md").read_text()
+    guide = (ROOT / "docs" / "DATABASE-MIGRATIONS.md").read_text()
     for expected in [
         "pg_dump",
         "flask --app api.app db migrate",

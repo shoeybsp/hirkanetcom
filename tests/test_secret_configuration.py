@@ -24,12 +24,11 @@ def test_secret_values_are_not_compose_environment_substitutions():
         assert value not in text
 
 
-def test_services_mount_expected_secrets():
+def test_services_receive_expected_secrets():
     services = load_compose()["services"]
-    assert "postgres_password" in services["db"]["secrets"]
-    assert {"postgres_password", "flask_secret_key", "bootstrap_admin_password"}.issubset(
-        services["app"]["secrets"]
-    )
+    # PostgreSQL and the Flask secrets come from .env for the app stack.
+    assert ".env" in services["app"]["env_file"]
+    assert ".env" in services["migrate"]["env_file"]
     assert "elastic_password" in services["elasticsearch"]["secrets"]
     assert {"elastic_password", "kibana_password", "logstash_password"}.issubset(
         services["elastic-init"]["secrets"]

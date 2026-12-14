@@ -45,8 +45,8 @@ def test_monitor_checks_required_storage_domains():
 
 
 def test_storage_policy_documented_and_thresholds_configurable():
-    document = (ROOT / "STORAGE-MONITORING.md").read_text()
-    env_example = (ROOT / ".env.example").read_text()
+    document = (ROOT / "docs" / "STORAGE-MONITORING.md").read_text()
+    env_example = (ROOT / "env.example").read_text()
     assert "never deleted automatically" in document
     assert "restore_test=passed" in document
     for name in (

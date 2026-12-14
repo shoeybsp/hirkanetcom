@@ -7,7 +7,11 @@ def test_models_define_database_delete_actions():
     models = (ROOT / "models.py").read_text(encoding="utf-8")
     assert 'ForeignKey("users.id", ondelete="CASCADE")' in models
     assert 'ForeignKey("services.id", ondelete="CASCADE")' in models
-    assert 'ForeignKey("users.id", ondelete="SET NULL")' in models
+    assert 'ForeignKey("devices.id", ondelete="CASCADE")' in models
+    # Every foreign key on the current schema declares an explicit action.
+    foreign_keys = [line for line in models.splitlines() if "db.ForeignKey(" in line]
+    assert foreign_keys
+    assert all("ondelete=" in line for line in foreign_keys)
 
 
 def test_owned_relationships_use_delete_orphan_and_passive_deletes():

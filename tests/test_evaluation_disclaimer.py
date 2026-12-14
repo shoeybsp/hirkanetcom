@@ -9,8 +9,8 @@ def read(relative):
 
 def test_input_page_has_packet_flow_disclaimer():
     text = read("templates/client/policy_evaluation.html")
-    assert "not a full FortiGate packet-flow simulation" in text
-    assert "Validate proposed changes" in text
+    assert "not FortiGate packet-flow results" in text
+    assert "Validate before implementation" in text
 
 
 def test_result_pages_label_outputs_as_heuristic():
@@ -23,10 +23,11 @@ def test_result_pages_label_outputs_as_heuristic():
 
 
 def test_documentation_explains_material_limitations():
-    readme = read("README.md")
-    manual = read("USER_MANUAL.md")
-    for phrase in ("policy order", "NAT", "VDOM", "runtime"):
-        assert phrase in readme
+    readme = read("docs/README.md")
+    manual = read("docs/USER_MANUAL.md")
+    assert "Decision support, not a packet simulator" in readme
+    for phrase in ("policy order", "NAT", "VDOM", "reachability"):
+        assert phrase in manual
     assert "not a definitive FortiGate allow/deny decision" in manual
 
 

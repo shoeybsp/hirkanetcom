@@ -38,4 +38,4 @@ def test_production_restore_requires_explicit_override():
 def test_backups_are_gitignored_and_documented():
     ignore = (ROOT / ".gitignore").read_text()
     assert "backups/" in ignore
-    assert (ROOT / "POSTGRES-BACKUP-RESTORE.md").exists()
+    assert (ROOT / "docs" / "POSTGRES-BACKUP-RESTORE.md").exists()

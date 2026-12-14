@@ -374,9 +374,9 @@ Non-root user (UID 10001), read-only root filesystem, all capabilities dropped, 
 
 `tests/` contains unit and integration tests for validation, evaluator logic, risk and DoS scoring, access control, rate limiting, logging, migrations, snapshot handling, CSRF and the new review fixes (`test_review_fixes.py`, `test_evaluator_service_matching.py`).
 
-Last recorded run (after the review patch): **221 passed, 24 failed** (25 failed before the patch). Run with `python -m pytest -q`.
+Last recorded run: **245 passed, 0 failed**. Run with `python -m pytest -q`.
 
-The remaining failures are not application logic bugs. They are tests that assert on repository files or content that has since changed or moved (deleted legacy files, constraint names, template paths, deployment and documentation files). Triage them as fix, update or delete; see 12.
+The previously failing tests were stale assertions against legacy files, renamed documentation paths and the pre-external-PostgreSQL Compose layout; they have been updated or the dead code they guarded has been removed.
 
 ---
 
@@ -469,9 +469,9 @@ Severity ratings are for a pilot with real devices. Items marked **(review)** co
 
 16. `fortigate_policy.db` (a populated SQLite file) and `__pycache__` directories are in the source tree; ignore `*.db`.
 17. `.gitignore` ignores `.env.example`, but the sample file is named `env.example`. Rename one or the other.
-18. **Dead code to delete:** `auth/user_store.py`, `templates/client/dos_policy_form.html`, `engine/input_validation.py` (a compatibility shim), the unused `ChangePasswordForm` in `auth/forms.py` (its 4-character minimum contradicts the 12-character policy), and the duplicate `templates/batch_results.html` / `templates/results.html` pair. `pytest` should not be in the production `requirements.txt`.
+18. **Dead code to delete:** `engine/input_validation.py` (a compatibility shim), the unused `ChangePasswordForm` in `auth/forms.py` (its 4-character minimum contradicts the 12-character policy), and the duplicate `templates/batch_results.html` / `templates/results.html` pair. `pytest` should not be in the production `requirements.txt`.
 19. `elk/filebeat/filebeat.yml.bak` and the root `SHA256SUMS` look like leftovers.
-20. Fix, update or delete the 24 stale tests so a green run is meaningful.
+20. The stale test suite is green again; continue replacing source-text assertions with Flask test-client behavior tests.
 
 **Design**
 

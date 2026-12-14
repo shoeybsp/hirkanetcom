@@ -74,7 +74,7 @@ def test_rotation_script_removes_containers_before_certificate_volumes():
 
 
 def test_documentation_distinguishes_cert_renewal_from_ca_rotation():
-    docs = (ROOT / "ELK-SETUP.md").read_text(encoding="utf-8")
+    docs = (ROOT / "docs" / "ELK-SETUP.md").read_text(encoding="utf-8")
     assert "Service-certificate renewal without CA rotation" in docs
     assert "Explicit trust-root rotation" in docs
     assert "never silently replaces" in docs

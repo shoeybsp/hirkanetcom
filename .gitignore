@@ -12,6 +12,11 @@ venv/
 # Log files
 *.log
 
+# Local backups and Docker secrets (keep only the example files)
+backups/
+secrets/*
+!secrets/*.example
+
 # Environment files (example)
 .env.example
 

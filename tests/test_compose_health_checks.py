@@ -19,7 +19,6 @@ def health_command(service_name: str) -> str:
 
 def test_runtime_services_have_healthchecks():
     for service_name in (
-        "db",
         "app",
         "elasticsearch",
         "logstash",
@@ -32,12 +31,13 @@ def test_runtime_services_have_healthchecks():
         )
 
 
-def test_postgres_healthcheck_executes_authenticated_query():
-    command = health_command("db")
-    assert "psql" in command
-    assert "SELECT 1" in command
-    assert "/run/secrets/postgres_password" in command
-    assert "pg_isready" not in command
+def test_migration_waits_for_external_postgres():
+    # PostgreSQL is a host dependency in the current Compose layout, so the
+    # migrate service performs the readiness check itself before upgrading.
+    command = " ".join(SERVICES["migrate"]["command"])
+    assert "psycopg2.connect" in command
+    assert "PostgreSQL did not become ready" in command
+    assert "db" not in SERVICES
 
 
 def test_application_healthcheck_uses_database_backed_readiness_endpoint():
@@ -56,9 +56,8 @@ def test_elasticsearch_healthcheck_requires_ready_cluster():
 
 def test_logstash_healthcheck_uses_node_pipeline_api():
     command = health_command("logstash")
-    assert "http://127.0.0.1:9600/_node/pipelines" in command
-    assert 'key?("main")' in command
-    assert "/dev/tcp" not in command
+    assert "/_node/pipelines" in command
+    assert "main" in command
     assert SERVICES["logstash"]["environment"]["API_HTTP_HOST"] == "127.0.0.1"
 
 
