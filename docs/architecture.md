@@ -25,24 +25,41 @@ It manages multiple registered devices. Each device has its own encrypted creden
 
 ## 1. System overview
 
-```
-Browser ──HTTPS──▶ reverse proxy (not in repo) ──▶ 127.0.0.1:5000
-                                                       │
-                                        ┌──────────────▼───────────────┐
-                                        │ app container (gunicorn)     │
-                                        │  Flask app  api/app.py       │
-                                        │  ├─ admin_bp   /admin        │
-                                        │  ├─ client_bp  /client       │
-                                        │  └─ main_bp    /             │
-                                        └───┬───────────┬──────────┬───┘
-                                            │           │          │
-                              SQLAlchemy    │   snapshot files     │ live REST (DoS pages only)
-                                            ▼   (volume)           ▼
-                              PostgreSQL (host)   /app/data      FortiGate API
-                              users, services,    devices/<uuid>/   ▲
-                              devices, ...        snapshots/...     │ collector (admin "Sync Now")
-                                                                    │
-                                                  collectors/ ──────┘
+```mermaid
+flowchart LR
+    Browser[Browser]
+    Proxy[Host reverse proxy<br/>Nginx / Caddy]
+    Firewall[FortiGate device<br/>REST API]
+    Database[(PostgreSQL<br/>external host<br/>users, services, devices)]
+    Volume[(hirkanet_data volume)]
+    SnapshotStore[("Snapshot store<br/>/app/data/devices/.../snapshots")]
+
+    Browser -->|HTTPS| Proxy
+    Proxy -->|127.0.0.1:5000| Flask
+
+    subgraph App["Hirkanet app container — Gunicorn + Flask"]
+        direction TB
+        Flask["api/app.py<br/>Flask application"]
+        Admin["admin_bp<br/>/admin"]
+        Client["client_bp<br/>/client"]
+        Main["main_bp<br/>/"]
+
+        Flask --> Admin
+        Flask --> Client
+        Flask --> Main
+
+        Admin --> Collector["collectors/<br/>FortiGate collector"]
+        Client --> Engine["engine/<br/>evaluator, risk assessor, CIDR"]
+        Client --> Services["services/<br/>catalog, risk, DoS"]
+        Engine --> SnapshotStore
+        Services --> SnapshotStore
+        Services -->|Live DoS requests| Firewall
+        Collector -->|REST API| Firewall
+        Collector -->|Publish verified snapshot| SnapshotStore
+    end
+
+    Flask -->|SQLAlchemy| Database
+    SnapshotStore --- Volume
 ```
 
 Key points:

@@ -26,7 +26,44 @@ The application supports multiple registered FortiGate devices, each with its ow
 
 ## Architecture
 
-Full details, verified against the running codebase rather than written from memory, live in **[`docs/architecture.md`](docs/architecture.md)**. In short:
+Full details, verified against the running codebase rather than written from memory, live in **[`docs/architecture.md`](docs/architecture.md)**.
+
+```mermaid
+flowchart LR
+    Browser[Browser]
+    Proxy[Reverse proxy]
+    Database[(PostgreSQL)]
+    Firewall[FortiGate REST API]
+    Snapshots[("Verified snapshots")]
+
+    Browser -->|HTTPS| Proxy
+    Proxy --> Flask
+
+    subgraph App["Hirkanet application"]
+        direction TB
+        Flask["Flask / Gunicorn<br/>api/app.py"]
+        Admin["Admin UI"]
+        ClientUI["Client UI"]
+        Engine["Evaluation and risk engine"]
+        Services["Policy / risk / DoS services"]
+        Collector["FortiGate collector"]
+
+        Flask --> Admin
+        Flask --> ClientUI
+        Flask --> Engine
+        Flask --> Services
+        Admin --> Collector
+        Collector --> Snapshots
+        Engine --> Snapshots
+        Services --> Snapshots
+    end
+
+    Flask --> Database
+    Collector --> Firewall
+    Services -->|DoS only| Firewall
+```
+
+In short:
 
 | Layer | Where |
 |---|---|
